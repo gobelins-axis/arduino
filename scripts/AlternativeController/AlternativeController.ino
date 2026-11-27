@@ -1,25 +1,66 @@
-// Reference alternative controller for the Axis arcade machine.
-//
-// Handshake only for now: the board announces itself at boot and answers the
-// launcher's "type:ping". It sends no input events yet. See AxisAlternative.h
-// for the protocol and the send helpers to use once inputs are wired.
+// Minimal alternative controller for the Axis launcher.
+// Handshake: the launcher opens the port at 115200 and sends "type:ping";
+// the board answers "type:ready__controller:<name>" within 3 s.
+const long BAUD_RATE = 115200;
+const char* CONTROLLER_NAME = "my-controller";
+const unsigned long TICK_INTERVAL = 1000;
 
-#include "AxisAlternative.h"
+String incomingLine;
+unsigned long lastTick = 0;
 
-const long BAUD_RATE = 115200; // what the launcher opens alternatives at
-
-AxisAlternative axis(Serial, "reference", 1);
-
-void setup()
-{
-    Serial.begin(BAUD_RATE);
-    // Boards with native USB (Leonardo, ESP32-S2/S3) need the host to open the
-    // port before anything is sent; harmless elsewhere.
-    while (!Serial && millis() < 2000) {}
-    axis.begin();
+/**
+ * Protocol
+ */
+void sendReady() {
+  Serial.print("type:ready__controller:");
+  Serial.println(CONTROLLER_NAME);
 }
 
-void loop()
-{
-    axis.poll();
+void sendTick() {
+  // Only "type:alternative" lines are forwarded to the page.
+  Serial.println("type:alternative__event:tick");
+}
+
+/**
+ * Serial input
+ */
+void readSerial() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\n') {
+      incomingLine.trim();
+      if (incomingLine == "type:ping") sendReady();
+      incomingLine = "";
+    } else {
+      incomingLine += c;
+    }
+  }
+}
+
+/**
+ * Tick
+ */
+void updateTick() {
+  if (millis() - lastTick < TICK_INTERVAL) return;
+  lastTick = millis();
+  sendTick();
+}
+
+/**
+ * Lifecycle
+ */
+void setupSerial() {
+  Serial.begin(BAUD_RATE);
+  // Wait for the host to open the port.
+  while (!Serial && millis() < 2000) {}
+}
+
+void setup() {
+  setupSerial();
+  sendReady();
+}
+
+void loop() {
+  readSerial();
+  updateTick();
 }

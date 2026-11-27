@@ -10,10 +10,22 @@ last version of the old code (r89m Button library, Nano-era assumptions).
 
 `scripts/AlternativeController` is not cabinet firmware: it is the reference sketch for
 **alternative controllers**, extra boards (Uno, Nano, ESP32, Teensy...) plugged into the
-machine while it runs. `AxisAlternative.h` implements the protocol the launcher expects:
-115200 baud, answer `type:ping` (and announce from `setup()`) with
-`type:ready__controller:<name>__version:<n>`, then send `type:alternative__<fields>` lines.
-Copy the header into a new sketch; the `.ino` currently does the handshake only, no inputs yet.
+machine while it runs. The sketch is a standalone minimal example of the protocol the
+launcher expects: 115200 baud, answer `type:ping` (and announce from `setup()`) with
+`type:ready__controller:<name>`, then send `type:alternative__<fields>` lines (only those
+are forwarded to the page). It sends a `type:alternative__event:tick` line every second, no inputs yet.
+The board has 3 s after the port opens to answer; a board that misses it is ignored until
+unplugged, so replug after flashing a fix. Close the IDE serial monitor, it holds the port.
+
+`scripts/AlternativeJoystick` is a real alternative controller built on that protocol: a
+2-axis pot joystick on an ESP32-S3/C6 (VRx GPIO 5, VRy GPIO 6, module powered from **3V3**,
+never 5V: ESP32 pins are not 5V tolerant and a pot joystick works at any voltage). It
+measures the rest centre at boot (stick untouched), sends
+`type:alternative__key:joystick__x:<-1000..1000>__y:<-1000..1000>` with a deadzone, and only on
+change. No keep-alive: every alternative message keeps the machine awake (the reference
+sketch's 1 s tick prevents sleep too). Compile: `arduino-cli compile --fqbn
+esp32:esp32:esp32s3:CDCOnBoot=cdc scripts/AlternativeJoystick` ("USB CDC On Boot: Enabled" in
+the IDE, needed for `Serial` on the built-in USB port).
 
 ## Hardware
 
