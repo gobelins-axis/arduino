@@ -25,6 +25,15 @@ are forwarded to the page). It sends a `type:alternative__event:tick` line every
 The board has 3 s after the port opens to answer; a board that misses it is ignored until
 unplugged, so replug after flashing a fix. Close the IDE serial monitor, it holds the port.
 
+`scripts/AlternativeControllerReceiveMessage` is the same handshake plus **commands from the
+game**: axis-api `controller.send({ message: "hello world" })` reaches the board as
+`type:command__message:hello world`. It reads lines into a fixed 128-byte buffer (longer lines are
+dropped whole), checks the first field with `isType()`, reads fields with
+`getField(line, key, value, size)`, and sends every `message` field back as
+`type:alternative__event:received__message:<text>` (63 chars max) so the round trip is visible.
+Name `my-receiver`. No hardware needed. Deliberately unrelated to the cabinet LEDs. Its parsing
+was checked on desktop with a mock of the Arduino API, not compiled for a board yet.
+
 `scripts/AlternativeJoystick` is a real alternative controller built on that protocol: a
 2-axis pot joystick on an ESP32-S3/C6 (VRx GPIO 5, VRy GPIO 6, module powered from **3V3**,
 never 5V: ESP32 pins are not 5V tolerant and a pot joystick works at any voltage). It
