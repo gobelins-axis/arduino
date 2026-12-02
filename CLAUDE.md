@@ -8,6 +8,14 @@ protocol contract and the design system live in `../CLAUDE.md`.
 `scripts/V6` is the current firmware. `V1`–`V5` are kept for history only; V5 is the
 last version of the old code (r89m Button library, Nano-era assumptions).
 
+`scripts/V6-LED-DEBUG` is a standalone LED wiring diagnostic (no inputs, no launcher protocol):
+driven from the IDE serial monitor, it scans the non-input pins one at a time (`scan`, `hold`,
+`n`/`p`, `pin <n>`) to find which pin drives which strip, and lights V6-LED's strip map in one
+colour per strip with live `swap <a> <b>` / `set <strip> <pin>` for swap tests. Button and
+joystick pins are never driven. Reflash V6-LED afterwards.
+`scripts/V6-LED-DEBUG-SWAP` is V6-LED unchanged except `LED_PINS`: controller 1 and 2
+strips exchange pins (A10 ↔ A3), for a swap test with the launcher and games running.
+
 `scripts/AlternativeController` is not cabinet firmware: it is the reference sketch for
 **alternative controllers**, extra boards (Uno, Nano, ESP32, Teensy...) plugged into the
 machine while it runs. The sketch is a standalone minimal example of the protocol the
