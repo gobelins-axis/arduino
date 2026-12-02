@@ -105,8 +105,8 @@ const uint32_t JOYSTICK_KEEPALIVE_INTERVAL_MS = 50;
 //   3: controller 1 buttons (6: W A X I S Home)   4: controller 2 buttons (5: W A X I S)
 
 const uint8_t  LED_STRIP_COUNT = 4;
-const uint8_t  LED_PINS[LED_STRIP_COUNT] = { A0, A11, A10, A3 };
-const uint16_t LED_STRIP_LENGTHS[LED_STRIP_COUNT] = { 51, 55, 6, 5 };
+const uint8_t  LED_PINS[LED_STRIP_COUNT] = { A0, A11, A3, A10 };
+const uint16_t LED_STRIP_LENGTHS[LED_STRIP_COUNT] = { 51, 51, 5, 5 };
 // OctoWS2811 sends the same length on every pin; extra pixels past a strip's end are just black.
 const uint16_t LEDS_PER_STRIP = 55;
 
@@ -120,6 +120,15 @@ const uint32_t LED_FRAME_INTERVAL_MS = 16;   // ~60 Hz
 // Debug: light every strip full red at boot to check wiring, level shifter and
 // power. The colour stays until the host sends its first LED command.
 const bool LED_DEBUG_RED_ON_START = true;
+
+// Strip 4 / index 3 (controller 2 buttons) was hand-chained in a different
+// physical order than the logical W A X I S axis-api assumes: confirmed on
+// the bench 2026-09-10 that W is chained first (correct), but A X I S are
+// chained in reverse (physical order W, S, I, X, A). This maps the logical
+// index axis-api sends to the physical index this strip's chain actually
+// uses, so the launcher's assumption stays correct without re-soldering.
+// Re-check this if that strip is ever rewired.
+const uint8_t LED_REMAP_CTRL2_BUTTONS[5] = { 0, 4, 3, 2, 1 };   // W A X I S -> physical
 
 // ---------------------------------------------------------------------------
 // State
@@ -177,6 +186,7 @@ void setup()
     }
 
     ledEngine.begin();   // strips start dark
+    ledEngine.setRemap(3, LED_REMAP_CTRL2_BUTTONS);
     if (LED_DEBUG_RED_ON_START) debugLightAllRed();
 
     lastTickMs = millis();
