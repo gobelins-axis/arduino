@@ -25,10 +25,11 @@
 // Reading the results:
 //   - Controller 1 strip never lights during a full scan  -> not a pin problem:
 //     level shifter channel (OE pin to GND?), dead channel, or strip wiring/power.
-//   - It lights on a pin other than 24 (A10)              -> wiring differs from
+//   - It lights on a pin other than 17 (A3)               -> wiring differs from
 //     V6-LED: change LED_PINS in V6-LED.ino to the pin you found.
-//   - "swap 3 4": blue moves to the controller 2 buttons and yellow to controller 1?
-//       controller 1 lights yellow -> strip is fine, pin 24 / its shifter channel is the problem.
+//   - "swap 3 4" drives controller 1's colour (blue) from pin 24, the pin that
+//     already works for controller 2:
+//       controller 1 lights blue   -> strip is fine, pin 17 / its shifter channel is the problem.
 //       controller 1 stays dark    -> the problem is on the strip side (DIN direction, 5V, GND, an LED).
 //
 // SAFETY: only pins that are NOT inputs in V6-LED are driven. Button pins (0-10)
@@ -42,7 +43,7 @@
 // Configuration
 // ---------------------------------------------------------------------------
 
-// Every pin the scan may drive. V6-LED's strips use 14, 25, 24 and 17.
+// Every pin the scan may drive. V6-LED's strips use 14, 25, 17 and 24.
 const uint8_t CANDIDATE_PINS[] = {
     11, 12, 13, 14, 15, 16, 17, 18, 21,
     24, 25, 26, 27, 28, 29, 30, 31, 32, 33,
@@ -62,10 +63,11 @@ const uint32_t SCAN_OFF_MS = 500;
 
 const uint8_t SCAN_COLOR[3] = { 0, 255, 0 };
 
-// V6-LED strip map (LED_PINS = { A0, A11, A10, A3 }).
+// V6-LED strip map (LED_PINS = { A0, A11, A3, A10 }). Lengths are the physical
+// strips (controller 1 has 6 LEDs: W A X I S Home), V6-LED itself declares 5.
 const uint8_t STRIP_COUNT = 4;
-const uint8_t DEFAULT_STRIP_PINS[STRIP_COUNT] = { 14, 25, 24, 17 };
-const uint16_t STRIP_LENGTHS[STRIP_COUNT] = { 51, 55, 6, 5 };
+const uint8_t DEFAULT_STRIP_PINS[STRIP_COUNT] = { 14, 25, 17, 24 };
+const uint16_t STRIP_LENGTHS[STRIP_COUNT] = { 51, 51, 6, 5 };
 const char* const STRIP_NAMES[STRIP_COUNT] = {
     "left strip", "right strip", "controller 1 buttons", "controller 2 buttons",
 };
