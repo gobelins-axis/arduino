@@ -41,21 +41,21 @@ struct ButtonConfig
 // (Home and A1 are still on 12 and 10 to match the current wiring; move them
 // before the strips come back.)
 const ButtonConfig BUTTONS[] = {
-    { 12, "button-home", "home", 0 },
+    { 10, "button-home", "home", 0 },
 
     // Controller 1
-    { 10, "button", "a", 1 },
-    {  8, "button", "x", 1 },
-    {  6, "button", "i", 1 },
-    {  4, "button", "s", 1 },
-    {  2, "button", "w", 1 },
+    { 4, "button", "a", 1 },
+    {  3, "button", "x", 1 },
+    {  2, "button", "i", 1 },
+    {  1, "button", "s", 1 },
+    {  0, "button", "w", 1 },
 
     // Controller 2 (only W is wired today)
-    { 24, "button", "w", 2 },
-    // {  9, "button", "a", 2 },
-    // {  7, "button", "x", 2 },
-    // {  5, "button", "i", 2 },
-    // {  3, "button", "s", 2 },
+    { 5, "button", "w", 2 },
+    {  6, "button", "a", 2 },
+    {  7, "button", "x", 2 },
+    {  8, "button", "i", 2 },
+    {  9, "button", "s", 2 },
 };
 
 const size_t BUTTON_COUNT = sizeof(BUTTONS) / sizeof(BUTTONS[0]);
@@ -77,8 +77,8 @@ struct JoystickConfig
 };
 
 const JoystickConfig JOYSTICKS[] = {
-    { 1, A13, A12 },   // pins 27 / 26
-    // { 2, A4,  A5  },   // pins 18 / 19
+    { 1, A8, A9 },   // pins 27 / 26
+     { 2, A5,  A6  },   // pins 18 / 19
 };
 
 const size_t JOYSTICK_COUNT = sizeof(JOYSTICKS) / sizeof(JOYSTICKS[0]);

@@ -25,6 +25,7 @@ public:
         for (uint8_t s = 0; s < MAX_STRIPS; s++)
         {
             _stripLengths[s] = (s < _stripCount) ? (stripLengths[s] < MAX_LEDS_PER_STRIP ? stripLengths[s] : MAX_LEDS_PER_STRIP) : 0;
+            _remap[s] = nullptr;
         }
         memset(_colors, 0, sizeof(_colors));
     }
@@ -37,11 +38,23 @@ public:
         push();   // start dark
     }
 
+    // Some button-integrated strips are hand-chained in a different physical
+    // order than the logical index axis-api sends (see V6-LED.ino for which
+    // strips need this and why). `remap[logicalIndex] = physicalIndex`.
+    // Pass nullptr to go back to a direct (identity) mapping. The array must
+    // stay valid for as long as the engine uses it (a static/global table).
+    void setRemap(uint8_t strip, const uint8_t* remap)
+    {
+        if (strip >= _stripCount) return;
+        _remap[strip] = remap;
+    }
+
     // --- Colour commands (all bounds-checked, out-of-range is ignored) ---
 
     void setPixel(uint8_t strip, uint16_t index, uint8_t r, uint8_t g, uint8_t b)
     {
         if (strip >= _stripCount || index >= _stripLengths[strip]) return;
+        if (_remap[strip]) index = _remap[strip][index];
         uint8_t* px = _colors[strip][index];
         if (px[0] == r && px[1] == g && px[2] == b) return;
         px[0] = r; px[1] = g; px[2] = b;
@@ -117,4 +130,5 @@ private:
     uint32_t    _lastFrameMs = 0;
     bool        _dirty = false;
     uint8_t     _colors[MAX_STRIPS][MAX_LEDS_PER_STRIP][3];
+    const uint8_t* _remap[MAX_STRIPS];
 };
