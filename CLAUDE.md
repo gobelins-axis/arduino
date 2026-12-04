@@ -19,11 +19,14 @@ strips exchange pins (A10 ↔ A3), for a swap test with the launcher and games r
 `scripts/AlternativeController` is not cabinet firmware: it is the reference sketch for
 **alternative controllers**, extra boards (Uno, Nano, ESP32, Teensy...) plugged into the
 machine while it runs. The sketch is a standalone minimal example of the protocol the
-launcher expects: 115200 baud, answer `type:ping` (and announce from `setup()`) with
+launcher expects: 115200 baud (300000 also works: the launcher tries it after 3 s of silence), answer `type:ping` (and announce from `setup()`) with
 `type:ready__controller:<name>`, then send `type:alternative__<fields>` lines (only those
 are forwarded to the page). It sends a `type:alternative__event:tick` line every second, no inputs yet.
 The board has 3 s after the port opens to answer; a board that misses it is ignored until
 unplugged, so replug after flashing a fix. Close the IDE serial monitor, it holds the port.
+On an ESP32-S3 dev board plugged by its UART/COM connector (USB-serial chip), compile with
+"USB CDC On Boot: Disabled", otherwise `Serial` is on the native USB port and the launcher
+only sees the boot ROM output.
 
 `scripts/AlternativeControllerReceiveMessage` is the same handshake plus **commands from the
 game**: axis-api `controller.send({ message: "hello world" })` reaches the board as
